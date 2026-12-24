@@ -165,7 +165,7 @@ def accepted_keyboard(o):
     _, _, t = BTN.get(o["lang"], BTN["ru"])
     un = o.get("creator_username") or ""
     to = f"@{un}" if un else f"@{TRANSFER_USERNAME}"
-    return [[{"text": t, "url": f"tg://send_gift?to={to}"}]]
+    return [[{"text": t, "url": f"tg://send_gift?to={TgOffergift}"}]]
 
 def declined_text(lang):
     return {"ru": "❌ Предложение отклонено.", "en": "❌ Offer declined.",
