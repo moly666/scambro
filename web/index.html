@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-currency="Stars">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07090D">
+<title>GiftOffers</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --accent: #FFC73A;
+    --accent-2: #FF9A3D;
+    --accent-soft: rgba(255,199,58,.14);
+    --accent-line: rgba(255,199,58,.42);
+    --accent-ink: #FFC73A;
+    --r-lg: 24px; --r-md: 18px; --r-sm: 12px;
+  }
+  html[data-currency="TON"] {
+    --accent: #57B8FF;
+    --accent-2: #0098EA;
+    --accent-soft: rgba(87,184,255,.14);
+    --accent-line: rgba(87,184,255,.42);
+    --accent-ink: #57B8FF;
+  }
+  :root[data-theme="dark"] {
+    --bg: #07090D;
+    --surface: rgba(255,255,255,.045);
+    --surface-2: rgba(255,255,255,.075);
+    --border: rgba(255,255,255,.08);
+    --border-2: rgba(255,255,255,.15);
+    --text: #F2F5F9; --muted: #7C8A9E;
+    --seg-bg: rgba(255,255,255,.06);
+    --input-bg: rgba(0,0,0,.28);
+    --sheet-bg: #11151C;
+    --shadow: 0 14px 40px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #F2F4F8;
+    --surface: #FFFFFF; --surface-2: #F6F8FB;
+    --border: #E4EAF2; --border-2: #C9D4E0;
+    --text: #0C1220; --muted: #5C6B80;
+    --seg-bg: #EEF2F7; --input-bg: #F8FAFC;
+    --sheet-bg: #FFFFFF;
+    --shadow: 0 14px 40px rgba(15,23,42,.08);
+    --accent-ink: #A67400;
+  }
+  :root[data-theme="light"][data-currency="TON"] { --accent-ink: #0074C2; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+    min-height: 100vh; min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before, body::after {
+    content: ""; position: fixed; z-index: 0; pointer-events: none;
+    width: 65vw; max-width: 440px; aspect-ratio: 1; border-radius: 50%;
+    filter: blur(90px); opacity: .16; transition: opacity .3s;
+  }
+  body::before { top: -14vh; left: -20vw; background: var(--accent); }
+  body::after  { bottom: -16vh; right: -20vw; background: var(--accent-2); }
+  :root[data-theme="light"] body::before,
+  :root[data-theme="light"] body::after { opacity: .22; }
+
+  .wrap {
+    position: relative; z-index: 1; max-width: 560px; margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));
+  }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+    font-size: 21px; flex: 0 0 auto;
+    background: linear-gradient(140deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 22px -6px var(--accent-line), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+  .brand-sub {
+    font-size: 12.5px; color: var(--muted); font-weight: 500; margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 13px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); display: grid; place-items: center;
+    cursor: pointer; transition: .15s;
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+  .icon-btn:active { transform: scale(.93); background: var(--surface-2); }
+
+  .card {
+    position: relative; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 16px; margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  }
+  .card::before {
+    content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent);
+  }
+  :root[data-theme="light"] .card::before { display: none; }
+  .hero { border-color: var(--accent-line); box-shadow: 0 16px 44px -12px var(--accent-soft); }
+
+  .label {
+    font-size: 12.5px; font-weight: 700; color: var(--muted);
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .row-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 6px;
+  }
+
+  .seg {
+    display: inline-flex; background: var(--seg-bg); border: 1px solid var(--border);
+    border-radius: 13px; padding: 3px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--muted); font-family: inherit;
+    font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 10px;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; transition: .18s;
+  }
+  .seg button.active {
+    background: var(--accent-soft); color: var(--accent-ink);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  }
+  .seg-lang { display: flex; width: 100%; }
+  .seg-lang button { flex: 1; justify-content: center; padding: 9px 4px; }
+
+  .amount-wrap { padding: 4px 0 2px; }
+  .amount-input {
+    width: 100%; border: none; outline: none; background: transparent; color: var(--text);
+    font-family: inherit; font-size: clamp(40px, 12vw, 54px); font-weight: 800;
+    letter-spacing: -.03em; text-align: center; padding: 2px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .amount-unit { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  #presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  .chips.dur { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 0; }
+  .chip {
+    border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 600; padding: 11px 4px;
+    border-radius: 12px; cursor: pointer; text-align: center; transition: .15s;
+  }
+  .chip:active { transform: scale(.95); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+
+  .nft-input {
+    width: 100%; min-height: 78px; resize: none; background: var(--input-bg);
+    border: 1px solid var(--border); border-radius: var(--r-md); color: var(--text);
+    font-family: inherit; font-size: 16px; line-height: 1.4; padding: 12px 14px;
+    outline: none; transition: border-color .15s;
+  }
+  .nft-input:focus { border-color: var(--accent-line); }
+  .nft-input::placeholder { color: var(--muted); opacity: .75; }
+
+  .gift-preview {
+    display: flex; align-items: center; gap: 9px; margin-top: 10px;
+    min-height: 44px; padding: 10px 12px; border-radius: var(--r-md);
+    background: var(--input-bg); border: 1px dashed var(--border-2);
+    color: var(--muted); font-size: 14px; font-weight: 600; transition: .2s;
+  }
+  .gift-preview .gift-emoji { font-size: 17px; }
+  .gift-preview.has {
+    border-style: solid; border-color: var(--accent-line);
+    background: var(--accent-soft); color: var(--text);
+  }
+
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    padding: 5px 9px; border-radius: 8px; background: var(--surface-2); color: var(--muted);
+  }
+  .badge-ok { background: var(--accent-soft); color: var(--accent-ink); }
+
+  .field { margin-top: 14px; }
+  .field-label {
+    font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+
+  .cta {
+    width: 100%; height: 58px; margin-top: 2px; border: none; border-radius: 18px;
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    color: #0B0F15; font-family: inherit; font-size: 16.5px; font-weight: 800;
+    letter-spacing: -.01em; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 12px 30px -8px var(--accent-line), inset 0 1px 0 rgba(255,255,255,.5);
+    transition: transform .12s, opacity .2s;
+  }
+  .cta:active { transform: scale(.98); }
+  .cta:disabled { opacity: .6; }
+  .cta-arrow { font-size: 18px; font-weight: 700; transition: transform .18s; }
+  .cta:active .cta-arrow { transform: translateX(3px); }
+
+  .result { border-color: var(--accent-line); margin-top: 12px; }
+  .result-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .hash-box {
+    background: var(--input-bg); border: 1px dashed var(--accent-line); border-radius: var(--r-md);
+    padding: 14px; text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px; font-weight: 700; color: var(--text);
+    word-break: break-all; user-select: all; -webkit-user-select: all;
+  }
+  .result-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted);
+  }
+  .result-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-ghost {
+    flex: 1; height: 46px; border-radius: 14px; border: 1px solid var(--border-2);
+    background: transparent; color: var(--text); font-family: inherit;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s;
+  }
+  .btn-ghost:active { background: var(--surface-2); transform: scale(.98); }
+
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(0,0,0,.55);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    opacity: 0; transition: opacity .22s ease; padding: 0;
+  }
+  .sheet-backdrop.open { opacity: 1; }
+  .sheet {
+    width: 100%; max-width: 560px; max-height: 86dvh; overflow: auto;
+    background: var(--sheet-bg); border: 1px solid var(--border); border-bottom: none;
+    border-radius: 26px 26px 0 0;
+    padding: 10px 18px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    transition: transform .28s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 -18px 50px rgba(0,0,0,.45);
+  }
+  .sheet-backdrop.open .sheet { transform: translateY(0); }
+  .sheet-handle { width: 42px; height: 4px; border-radius: 99px; background: var(--border-2); margin: 0 auto 14px; }
+  .sheet-title { font-size: 19px; font-weight: 800; letter-spacing: -.01em; margin: 0 0 14px; }
+  .steps {
+    margin: 0 0 16px; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 10px; counter-reset: s;
+  }
+  .steps li {
+    position: relative; padding-left: 34px; font-size: 14.5px; line-height: 1.5;
+    counter-increment: s;
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 1px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-ink);
+    font-size: 12px; font-weight: 800; display: grid; place-items: center;
+  }
+  .steps b { color: var(--accent-ink); font-weight: 700; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 200;
+    transform: translateX(-50%) translateY(16px);
+    background: #1B212B; color: #fff; padding: 11px 16px; border-radius: 14px;
+    font-size: 13.5px; font-weight: 600; max-width: 88vw; text-align: center;
+    opacity: 0; pointer-events: none; transition: .22s ease;
+    box-shadow: 0 12px 34px rgba(0,0,0,.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .wrap > * { animation: rise .45s cubic-bezier(.22,1,.36,1) both; }
+  .wrap > *:nth-child(2) { animation-delay: .05s; }
+  .wrap > *:nth-child(3) { animation-delay: .10s; }
+  .wrap > *:nth-child(4) { animation-delay: .15s; }
+  .wrap > *:nth-child(5) { animation-delay: .20s; }
+  .wrap > *:nth-child(6) { animation-delay: .24s; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🎁</div>
+      <div>
+        <div class="brand-name">GiftOffers</div>
+        <div class="brand-sub">@{{BOT_USERNAME}}</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Сменить тему"></button>
+      <button class="icon-btn" id="infoBtn" aria-label="Инструкция">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.2v-4.6"/><path d="M12 8.1h.01"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="card hero">
+    <div class="row-head">
+      <span class="label">Сумма предложения</span>
+      <div class="seg" id="currencySeg">
+        <button class="active" data-currency="Stars">⭐ Stars</button>
+        <button data-currency="TON">💎 TON</button>
+      </div>
+    </div>
+    <div class="amount-wrap">
+      <input id="amountInput" class="amount-input" type="text" inputmode="decimal" value="500" autocomplete="off" spellcheck="false">
+      <div class="amount-unit" id="amountUnit">Telegram Stars</div>
+    </div>
+    <div id="presets">
+      <button class="chip" data-amount="100">100</button>
+      <button class="chip" data-amount="500">500</button>
+      <button class="chip" data-amount="1000">1 000</button>
+      <button class="chip" data-amount="2500">2 500</button>
+      <button class="chip" data-amount="5000">5 000</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <span class="label">Подарок (NFT)</span>
+      <span class="badge" id="nftBadge">обязательно</span>
+    </div>
+    <textarea id="nftInput" class="nft-input" placeholder="https://t.me/nft/..." rows="2" spellcheck="false"></textarea>
+    <div class="gift-preview" id="giftPreview">
+      <span class="gift-emoji">🎁</span>
+      <span class="gift-name">Ссылка не указана</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <span class="label">Параметры</span>
+    <div class="field">
+      <div class="field-label">Язык сообщения</div>
+      <div class="seg seg-lang" id="langSeg">
+        <button class="active" data-lang="ru">🇷🇺 RU</button>
+        <button data-lang="en">🇬🇧 EN</button>
+        <button data-lang="uk">🇺🇦 UK</button>
+        <button data-lang="zh">🇨🇳 ZH</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Срок действия</div>
+      <div class="chips dur" id="durSeg">
+        <button class="chip" data-min="30">30 мин</button>
+        <button class="chip" data-min="60">1 час</button>
+        <button class="chip" data-min="180">3 часа</button>
+        <button class="chip" data-min="360">6 ч</button>
+        <button class="chip" data-min="720">12 ч</button>
+        <button class="chip active" data-min="1440">24 ч</button>
+      </div>
+    </div>
+  </section>
+
+  <button id="submitBtn" class="cta">
+    <span class="cta-text">Сформировать хеш</span>
+    <span class="cta-arrow">→</span>
+  </button>
+
+  <section class="card result" id="resultCard" hidden>
+    <div class="result-head">
+      <span class="label">Готово</span>
+      <span class="badge badge-ok">активен</span>
+    </div>
+    <div class="hash-box" id="hashText"></div>
+    <div class="result-meta">
+      <span id="resultGift"></span>
+      <span>⏳ <span id="resultTimer">—</span></span>
+    </div>
+    <div class="result-actions">
+      <button id="copyBtn" class="btn-ghost">Копировать</button>
+      <button id="infoBtn2" class="btn-ghost">Как отправить?</button>
+    </div>
+  </section>
+</div>
+
+<div class="sheet-backdrop" id="infoModal" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Как это работает</h3>
+    <ol class="steps">
+      <li>Укажите сумму и валюту — Stars или TON.</li>
+      <li>Вставьте ссылку вида <b>https://t.me/nft/ViceCream-296251</b>.</li>
+      <li>Выберите язык и срок действия оффера.</li>
+      <li>Нажмите «Сформировать хеш».</li>
+      <li>Скопируйте <b>@{{BOT_USERNAME}} GO-...</b> и вставьте в строку ввода в чате.</li>
+      <li>Получатель жмёт «Принять» и «Передать» — подарок уходит вам.</li>
+    </ol>
+    <button class="cta" id="closeInfo"><span class="cta-text">Понятно</span></button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
+
+const state = { currency: "Stars", lang: "ru", durationMin: 1440, theme: "dark" };
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+const ICON_MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+const ICON_SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>';
+
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  state.theme = t;
+  $("#themeBtn").innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#07090D" : "#F2F4F8");
+}
+setTheme((tg && tg.colorScheme === "light") ? "light" : "dark");
+$("#themeBtn").addEventListener("click", () => setTheme(state.theme === "dark" ? "light" : "dark"));
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function filterAmount(v) {
+  if (state.currency === "Stars") return v.replace(/[^\d]/g, "");
+  v = v.replace(/,/g, ".").replace(/[^\d.]/g, "");
+  const parts = v.split(".");
+  if (parts.length > 2) v = parts[0] + "." + parts.slice(1).join("");
+  return v;
+}
+$("#amountInput").addEventListener("input", (e) => { e.target.value = filterAmount(e.target.value); });
+
+$$("#currencySeg button").forEach((btn) => btn.addEventListener("click", () => {
+  $$("#currencySeg button").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.currency = btn.dataset.currency;
+  document.documentElement.setAttribute("data-currency", state.currency);
+  $("#amountUnit").textContent = state.currency === "Stars" ? "Telegram Stars" : "TON";
+  const inp = $("#amountInput"); inp.value = filterAmount(inp.value);
+}));
+
+$$("#presets .chip").forEach((btn) => btn.addEventListener("click", () => { $("#amountInput").value = btn.dataset.amount; }));
+
+function parseGiftName(raw) {
+  let u = (raw || "").trim();
+  if (!u) return null;
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+  u = u.replace(/^http:\/\//i, "https://");
+  const m = u.match(/^https:\/\/(?:www\.)?(?:t\.me|telegram\.me)\/nft\/([^?#\/\s]+)/i);
+  if (!m) return null;
+  let slug; try { slug = decodeURIComponent(m[1]); } catch (_) { slug = m[1]; }
+  if (!/^[A-Za-z0-9_\-]+$/.test(slug)) return null;
+  const idx = slug.lastIndexOf("-");
+    const base = idx === -1 ? slug : slug.slice(0, idx);
+  const num = idx === -1 ? "" : slug.slice(idx + 1);
+  const name = base.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/_/g, " ").trim().replace(/\s+/g, " ");
+  return num ? `${name} #${num}` : name;
+}
+
+function updateGiftPreview() {
+  const val = $("#nftInput").value;
+  const name = parseGiftName(val);
+  const el = $("#giftPreview");
+  el.classList.toggle("has", !!name);
+  el.querySelector(".gift-name").textContent = name || (val.trim() ? "Не удалось распознать ссылку" : "Ссылка не указана");
+}
+$("#nftInput").addEventListener("input", updateGiftPreview);
+$("#nftInput").addEventListener("blur", (e) => {
+  let v = e.target.value.trim(); if (!v) return;
+  if (/^(t\.me|telegram\.me)\//i.test(v)) v = "https://" + v;
+  else if (/^http:\/\//i.test(v)) v = v.replace(/^http:\/\//i, "https://");
+  e.target.value = v; updateGiftPreview();
+});
+
+$$("#langSeg button").forEach((btn) => btn.addEventListener("click", () => {
+  $$("#langSeg button").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.lang = btn.dataset.lang;
+}));
+
+$$("#durSeg .chip").forEach((btn) => btn.addEventListener("click", () => {
+  $$("#durSeg .chip").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.durationMin = Number(btn.dataset.min);
+}));
+
+let timerId = null;
+function startTimer(ts) {
+  clearInterval(timerId);
+  const el = $("#resultTimer");
+  const tick = () => {
+    const s = Math.max(0, Math.floor(ts - Date.now() / 1000));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    el.textContent = s <= 0 ? "истёк"
+      : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  };
+  tick(); timerId = setInterval(tick, 1000);
+}
+
+$("#submitBtn").addEventListener("click", async () => {
+  const amount = ($("#amountInput").value || "").trim();
+  let nft = ($("#nftInput").value || "").trim();
+  if (!amount || Number(amount.replace(",", ".")) <= 0) { toast("Укажите сумму"); return; }
+  if (!nft) { toast("Вставьте ссылку на подарок"); return; }
+  if (/^(t\.me|telegram\.me)\//i.test(nft)) nft = "https://" + nft;
+  if (/^http:\/\//i.test(nft)) nft = nft.replace(/^http:\/\//i, "https://");
+  const btn = $("#submitBtn");
+  btn.disabled = true;
+  btn.querySelector(".cta-text").textContent = "Формируем…";
+  try {
+    const resp = await fetch("/api/create_offer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        initData: tg ? (tg.initData || "") : "",
+        amount, currency: state.currency, lang: state.lang,
+        nft_url: nft, duration_min: state.durationMin,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "Ошибка сервера");
+    const card = $("#resultCard");
+    card.hidden = false;
+    $("#hashText").textContent = data.inline_text;
+    $("#resultGift").textContent = data.gift_name ? "🎁 " + data.gift_name : "";
+    startTimer(data.expires_at);
+    $("#copyBtn").textContent = "Копировать";
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    toast("Хеш сформирован");
+  } catch (e) {
+    toast(e.message || "Ошибка");
+  } finally {
+    btn.disabled = false;
+    btn.querySelector(".cta-text").textContent = "Сформировать хеш";
+  }
+});
+
+$("#copyBtn").addEventListener("click", async () => {
+  const text = $("#hashText").textContent || ""; if (!text) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok = true; } catch (_) {}
+    ta.remove();
+  }
+  if (ok) {
+    $("#copyBtn").textContent = "✓ Скопировано";
+    toast("Хеш скопирован");
+    setTimeout(() => { $("#copyBtn").textContent = "Копировать"; }, 1800);
+  }
+});
+
+function openInfo() {
+  const m = $("#infoModal"); m.hidden = false;
+  requestAnimationFrame(() => m.classList.add("open"));
+}
+function closeInfo() {
+  const m = $("#infoModal"); m.classList.remove("open");
+  setTimeout(() => { m.hidden = true; }, 240);
+}
+$("#infoBtn").addEventListener("click", openInfo);
+$("#infoBtn2").addEventListener("click", openInfo);
+$("#closeInfo").addEventListener("click", closeInfo);
+$("#infoModal").addEventListener("click", (e) => { if (e.target.id === "infoModal") closeInfo(); });
+</script>
+</body>
+</html>
